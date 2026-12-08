@@ -1,0 +1,19 @@
+# LF everywhere, including Windows checkouts, to match Prettier, Ruff and .editorconfig.
+* text=auto eol=lf
+
+# Always LF, even on Windows checkouts (tools in Docker and CI expect it)
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+
+# Binary files: never diff or convert
+*.png binary
+*.jpg binary
+*.ico binary
+*.joblib binary
+*.pkl binary
+*.parquet binary
+
+# Keep generated files out of language stats and collapsed in diffs
+frontend/package-lock.json linguist-generated=true -diff
+notebooks/*.ipynb linguist-documentation=true

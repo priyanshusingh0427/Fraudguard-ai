@@ -3,7 +3,6 @@ name = "fraudguard-ai"
 version = "1.0.0"
 description = "FraudGuard AI — Intelligent Transaction Risk Detection (educational credit card fraud detection)"
 requires-python = ">=3.12"
-license = { text = "MIT" }
 
 [tool.ruff]
 line-length = 120
