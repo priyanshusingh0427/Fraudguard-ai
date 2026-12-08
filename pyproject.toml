@@ -1,0 +1,27 @@
+[project]
+name = "fraudguard-ai"
+version = "1.0.0"
+description = "FraudGuard AI — Intelligent Transaction Risk Detection (educational credit card fraud detection)"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["notebooks", "mlruns", "frontend", "backend/alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "BLE"]
+ignore = ["B008"]  # FastAPI dependency injection uses calls in argument defaults
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["BLE001"]
+"backend/app/main.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "ml"]
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests", "backend/tests"]
+pythonpath = [".", "backend"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]

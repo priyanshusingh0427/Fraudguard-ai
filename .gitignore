@@ -1,0 +1,49 @@
+# --- Data: the Kaggle dataset must never be committed ---
+data/raw/
+*.csv
+!data/samples/*.csv
+
+# --- ML outputs ---
+mlruns/
+mlartifacts/
+models/*
+!models/.gitkeep
+!models/README.md
+artifacts/demo/
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- Databases ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+.vite/
+
+# --- Env & secrets ---
+.env
+.env.*
+!.env.example
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
