@@ -26,7 +26,7 @@ IMBALANCE_LABELS: dict[str, str] = {
     "none": "None",
     "class_weight": "Class weighting",
     "smote": "SMOTE oversampling",
-    "scale_pos_weight": "XGBoost scale_pos_weight",
+    "scale_pos_weight": "scale_pos_weight",
     "unsupervised": "Unsupervised (labels not used)",
 }
 

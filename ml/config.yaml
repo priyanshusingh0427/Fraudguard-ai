@@ -17,9 +17,9 @@ data:
 
 preprocessing:
   # Time and Amount are on very different scales from the PCA features.
-  # Amount is log1p-transformed then robust-scaled; Time is converted to hour-of-day
-  # (cyclical sin/cos) plus a scaled elapsed value. V1..V28 are already PCA outputs
-  # and are passed through a StandardScaler (fitted on training folds only).
+  # Amount is log1p-transformed; Time is converted to hour-of-day
+  # (cyclical sin/cos) plus elapsed hours. V1..V28 are already PCA outputs.
+  # All columns then go through one StandardScaler (fitted on training folds only).
   log_amount: true
 
 cv:

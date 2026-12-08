@@ -25,12 +25,26 @@ from sklearn.metrics import (
 
 
 def _downsample(xs: np.ndarray, ys: np.ndarray, extra: np.ndarray | None, n: int = 200) -> list[dict[str, float]]:
-    """Reduce a curve to at most ``n`` points while keeping the endpoints."""
-    idx = np.unique(np.linspace(0, len(xs) - 1, num=min(n, len(xs))).astype(int))
+    """Reduce a curve to at most ``n`` points while preserving its shape.
+
+    Consecutive points with the same x are collapsed to the first and last of each run
+    (PR curves contain long runs at identical recall), then points are sampled evenly.
+    """
+    keep = [0]
+    for i in range(1, len(xs)):
+        if xs[i] != xs[i - 1]:
+            if keep[-1] != i - 1:
+                keep.append(i - 1)
+            keep.append(i)
+    if keep[-1] != len(xs) - 1:
+        keep.append(len(xs) - 1)
+    idx = np.asarray(keep)
+    if len(idx) > n:
+        idx = idx[np.unique(np.linspace(0, len(idx) - 1, num=n).astype(int))]
     pts = []
     for i in idx:
         p = {"x": round(float(xs[i]), 5), "y": round(float(ys[i]), 5)}
-        if extra is not None and i < len(extra):
+        if extra is not None and i < len(extra) and np.isfinite(extra[i]):
             p["threshold"] = round(float(extra[i]), 5)
         pts.append(p)
     return pts
@@ -91,7 +105,7 @@ def curves(y_true: np.ndarray, scores: np.ndarray, probabilistic: bool = True) -
         "calibration": None,
     }
     if probabilistic:
-        frac_pos, mean_pred = calibration_curve(y_true, scores, n_bins=10, strategy="quantile")
+        frac_pos, mean_pred = calibration_curve(y_true, scores, n_bins=10, strategy="uniform")
         out["calibration"] = [
             {"mean_predicted": round(float(m), 5), "fraction_positive": round(float(f), 5)}
             for m, f in zip(mean_pred, frac_pos, strict=True)
