@@ -8,14 +8,17 @@
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 </div>
 
 > **Educational prototype.** FraudGuard AI is a portfolio project for learning fraud classification. It is not
 > suitable for autonomous financial decisions, and it never asks for card numbers, CVVs or personal data.
 
-**Live demo:** _not deployed yet (placeholder)_ · **Screenshots:** _to be added_
+**Live demo:** not deployed yet · **Screenshots:** coming with the deployment (see the [roadmap](DEVELOPMENT_ROADMAP.md#14-day-plan))
+
+**Contents:** [What it does](#what-it-does) · [Results](#results-real-data-test-split) · [Architecture](#architecture) ·
+[Quick start](#quick-start) · [Configuration](#configuration) · [Pages](#pages) · [Tests](#tests) ·
+[Documentation](#documentation) · [Responsible use](#data-and-responsible-use)
 
 ---
 
@@ -138,6 +141,21 @@ cd frontend; npm ci; npm run dev
 Without `data/raw/creditcard.csv` the app still runs, with the real model's stored evaluation and the synthetic
 dataset for browsing (labelled as synthetic everywhere).
 
+## Configuration
+
+Everything is set through environment variables; the defaults in `.env.example` work for local development.
+The ones you are most likely to change:
+
+| Variable | Default | Use it to |
+|---|---|---|
+| `DATABASE_URL` | SQLite in `backend/` | Point at PostgreSQL so history survives redeploys |
+| `CORS_ORIGINS` | local Vite ports | Allow your deployed frontend to call the API |
+| `ALLOW_HISTORY_DELETE` | `true` | Stop visitors clearing history on a public demo |
+| `LOAD_KAGGLE_DATASET` | `true` | Skip loading the real CSV for a faster start |
+| `VITE_API_BASE_URL` | empty (same origin) | Tell a separately hosted UI where the API lives (build time) |
+
+Full list, defaults and precedence: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
 ## Pages
 
 | Page | What you can do |
@@ -171,12 +189,12 @@ models/      released model version + registry
 artifacts/   evaluation outputs and plots from the last real training run
 data/        synthetic sample data (the Kaggle CSV goes in data/raw/, git-ignored)
 notebooks/   exploratory_analysis.ipynb (executed on the real data)
-docs/        architecture, API, deployment, interview prep
+docs/        architecture, API, configuration, deployment, interview prep
 ```
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Deployment (Render + Vercel)](docs/DEPLOYMENT.md)
+- [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Configuration](docs/CONFIGURATION.md) · [Deployment (Render + Vercel)](docs/DEPLOYMENT.md)
 - [Interview preparation](docs/INTERVIEW_PREP.md) · [EDA notebook](notebooks/exploratory_analysis.ipynb)
 - [Development roadmap](DEVELOPMENT_ROADMAP.md) · [Project status](PROJECT_STATUS.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 

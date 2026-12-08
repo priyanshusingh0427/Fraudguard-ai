@@ -9,6 +9,8 @@ FraudGuard AI has two deployable parts:
 
 > **Live demo:** _not deployed yet. Add the URLs here once they exist._
 
+Every environment variable mentioned below is described in [CONFIGURATION.md](CONFIGURATION.md).
+
 ---
 
 ## 1. Local development
@@ -131,6 +133,7 @@ vercel --prod
 
 ## 6. Production checklist
 
+- [ ] `ENVIRONMENT=production` so the health endpoint and Settings page report it
 - [ ] `CORS_ORIGINS` lists only your real frontend origins
 - [ ] `ALLOW_HISTORY_DELETE=false` if the demo is public and you want to keep history
 - [ ] Managed PostgreSQL configured if history should persist
