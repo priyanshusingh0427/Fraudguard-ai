@@ -1,0 +1,44 @@
+# FraudGuard AI — local stack.
+#   docker compose up --build                       # SQLite
+#   docker compose --profile postgres up --build    # PostgreSQL (set DATABASE_URL below / in .env)
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/var/fraudguard.db}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      LOG_JSON: "true"
+      GITHUB_REPO_URL: ${GITHUB_REPO_URL:-}
+    volumes:
+      - api-data:/app/var
+      # Optional: the real Kaggle CSV, read-only. Missing file = synthetic data only.
+      - ./data/raw:/app/data/raw:ro
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: fraudguard
+      POSTGRES_USER: fraudguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudguard"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  api-data:
+  pg-data:

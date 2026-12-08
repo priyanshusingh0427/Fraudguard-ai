@@ -1,0 +1,16 @@
+# Keep the build context small and free of data/secrets
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+.ruff_cache
+frontend
+notebooks
+mlruns
+artifacts
+screenshots
+data/raw
+*.db
+.env
+.env.*
+models/demo-*
