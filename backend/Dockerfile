@@ -1,6 +1,6 @@
 # FraudGuard AI — API image. Build from the repository root:
 #   docker build -f backend/Dockerfile -t fraudguard-api .
-FROM python:3.13-slim AS base
+FROM python:3.15-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
