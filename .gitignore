@@ -9,6 +9,10 @@ mlartifacts/
 models/*
 !models/.gitkeep
 !models/README.md
+# The released real-data model is committed so deployments work without the dataset.
+# Only this exact version is tracked; retrained versions stay local until deliberately released.
+!models/registry.json
+!models/xgboost-scale-pos-weight-20261208-072548/
 artifacts/demo/
 
 # --- Python ---
@@ -47,3 +51,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# --- Playwright ---
+frontend/test-results/
+frontend/playwright-report/
