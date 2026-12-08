@@ -1,0 +1,8 @@
+# Training, notebooks and experiment tracking (on top of the API runtime)
+-r backend/requirements.txt
+matplotlib==3.11.2
+seaborn==0.13.2
+mlflow==3.18.0
+jupyter
+nbconvert
+ipykernel
