@@ -1,0 +1,15 @@
+{
+  "active": "xgboost-scale-pos-weight-20261208-072548",
+  "versions": [
+    {
+      "version": "xgboost-scale-pos-weight-20261208-072548",
+      "model_id": "xgboost__scale_pos_weight",
+      "display_name": "XGBoost \u00b7 scale_pos_weight",
+      "demo": false,
+      "data_source": "kaggle",
+      "trained_at": "2026-12-08T07:25:48.024849+00:00",
+      "test_average_precision": 0.8058130138070848,
+      "registered_at": "2026-12-08T07:25:48.399406+00:00"
+    }
+  ]
+}
