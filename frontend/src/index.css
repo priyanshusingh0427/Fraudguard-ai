@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   FraudGuard AI design tokens
+   Dark mode is the default; light mode is fully supported.
+   ------------------------------------------------------------------ */
+:root {
+  --background: #f6f8fb;
+  --sidebar: #ffffff;
+  --card: #ffffff;
+  --elevated: #f1f5f9;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --subtle-foreground: #64748b;
+  --primary: #0284c7;
+  --primary-foreground: #ffffff;
+  --secondary: #6366f1;
+  --success: #059669;
+  --danger: #e11d48;
+  --warning: #d97706;
+  --ring: #0ea5e9;
+  /* Categorical chart series (validated with the dataviz palette checker, light surface) */
+  --series-legit: #0284c7;
+  --series-fraud: #e11d48;
+  --series-3: #6366f1;
+  --series-4: #d97706;
+  --chart-grid: #e2e8f0;
+  --shadow-color: 15 23 42;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0b1120;
+  --sidebar: #0d1525;
+  --card: #111c2e;
+  --elevated: #1e293b;
+  --border: #263449;
+  --input: #263449;
+  --foreground: #f8fafc;
+  --muted-foreground: #94a3b8;
+  --subtle-foreground: #64748b;
+  --primary: #38bdf8;
+  --primary-foreground: #0b1120;
+  --secondary: #818cf8;
+  --success: #34d399;
+  --danger: #fb7185;
+  --warning: #fbbf24;
+  --ring: #38bdf8;
+  /* Categorical chart series (validated for the dark card surface #111C2E) */
+  --series-legit: #0ea5e9;
+  --series-fraud: #f43f5e;
+  --series-3: #818cf8;
+  --series-4: #d97706;
+  --chart-grid: #1e293b;
+  --shadow-color: 0 0 0;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+  --color-series-legit: var(--series-legit);
+  --color-series-fraud: var(--series-fraud);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 8px 24px -12px rgb(var(--shadow-color) / 0.18);
+  --shadow-pop: 0 12px 40px -12px rgb(var(--shadow-color) / 0.45);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Recharts polish */
+.recharts-cartesian-grid line {
+  stroke: var(--chart-grid);
+}
+.recharts-text {
+  fill: var(--subtle-foreground);
+  font-size: 11px;
+}
+.recharts-legend-item-text {
+  color: var(--muted-foreground) !important;
+  font-size: 12px;
+}
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-friendly report layout */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .print-area * {
+    color: #0f172a !important;
+  }
+}
