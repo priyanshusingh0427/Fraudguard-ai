@@ -49,6 +49,13 @@ class ModelService:
         except (ModelNotAvailableError, ModelIntegrityError) as exc:
             self.error = str(exc)
             logger.warning("Model not loaded: %s", exc)
+        except (ImportError, AttributeError, ValueError) as exc:
+            # Usually a library-version mismatch between training and serving environments.
+            self.predictor = None
+            self.error = (
+                f"Model could not be deserialised ({type(exc).__name__}). Check library versions match training."
+            )
+            logger.error("Model load failed: %s", exc)
 
     def _read_json(self, name: str) -> dict[str, Any] | None:
         assert self.predictor is not None

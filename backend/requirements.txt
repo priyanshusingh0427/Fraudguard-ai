@@ -11,6 +11,7 @@ fpdf2==2.9.0
 # ML runtime (must match the versions used to train the model artifacts)
 numpy==2.5.5
 pandas==3.1.2
+pyarrow==26.0.1 # pandas 3 string dtype; required to unpickle trained pipelines
 scikit-learn==1.9.1
 imbalanced-learn==0.14.2
 xgboost==3.4.1
