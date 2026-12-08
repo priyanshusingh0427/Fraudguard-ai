@@ -188,6 +188,4 @@ docs/        architecture, API, deployment, interview prep
   real-world terms, and the app does not pretend otherwise.
 - There is no authentication; the app is a single-user demo and must not be exposed with real customer data.
 
-## License
 
-[MIT](LICENSE) © 2026 Disha Sharma
