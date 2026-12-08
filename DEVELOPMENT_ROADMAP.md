@@ -13,6 +13,32 @@ real history never get mixed up. Git history only contains real commit dates. No
 | 5 | 7 Aug – 13 Aug 2026 | Frontend | Design system, 8 pages + 404, charts, tables, forms, dark mode, command palette, accessibility | 8 Dec 2026 | ✅ Done |
 | 6 | 14 Aug – 20 Aug 2026 | Ship | Frontend tests, EDA notebook, Docker, CI, deployment configs, documentation | 8 Dec 2026 | ✅ Done (deployment pending) |
 
+## 14-day plan
+
+After v1.0.0, work continues as a 14-day roadmap, one development day per session. Commit counts are flexible
+targets: no change is made just to reach a number. A day is marked done only when its work is tested, committed and
+pushed. Completion dates are the real dates the work happened. Commit hashes for each day are listed in
+[PROJECT_STATUS.md](PROJECT_STATUS.md#development-log).
+
+| Day | Target commits | Focus | Completed | Status |
+|-----|---------------:|-------|-----------|--------|
+| 1 | 3 | README, documentation and project configuration | 8 Dec 2026 | ✅ Done |
+| 2 | 5 | Dashboard UI and visual improvements | | ⏳ Next |
+| 3 | 3 | Mobile responsiveness and accessibility | | ○ Planned |
+| 4 | 5 | Transaction search, filtering and sorting | | ○ Planned |
+| 5 | 5 | ML model evaluation and optimization | | ○ Planned |
+| 6 | 3 | Error handling and input validation | | ○ Planned |
+| 7 | 5 | Interactive charts and risk analytics | | ○ Planned |
+| 8 | 5 | SHAP and explainable AI improvements | | ○ Planned |
+| 9 | 3 | FastAPI optimization and documentation | | ○ Planned |
+| 10 | 5 | Backend and frontend automated testing | | ○ Planned |
+| 11 | 5 | Frontend performance optimization | | ○ Planned |
+| 12 | 3 | Docker and CI/CD improvements | | ○ Planned |
+| 13 | 5 | Deployment configuration and verification | | ○ Planned |
+| 14 | 3 | Final documentation, screenshots and cleanup | | ○ Planned |
+
+Target: 58 commits over the two weeks.
+
 ## Not done yet
 
 | Item | Why it is open |
