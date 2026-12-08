@@ -1,0 +1,108 @@
+# FraudGuard AI — training configuration
+# All paths are relative to the repository root.
+
+project:
+  name: fraudguard-ai
+  random_seed: 42
+
+data:
+  # Real Kaggle dataset (never committed). See data/README.md for download steps.
+  raw_path: data/raw/creditcard.csv
+  # Clearly labelled synthetic data used for demo mode, tests and CI.
+  synthetic_path: data/samples/synthetic_transactions.csv
+  drop_duplicates: true # exact duplicate rows are removed BEFORE splitting to avoid train/test leakage
+  split:
+    test_size: 0.20
+    validation_size: 0.20 # fraction of the full (deduplicated) dataset
+
+preprocessing:
+  # Time and Amount are on very different scales from the PCA features.
+  # Amount is log1p-transformed then robust-scaled; Time is converted to hour-of-day
+  # (cyclical sin/cos) plus a scaled elapsed value. V1..V28 are already PCA outputs
+  # and are passed through a StandardScaler (fitted on training folds only).
+  log_amount: true
+
+cv:
+  n_splits: 3
+  scoring: average_precision
+
+tuning:
+  n_iter: 6 # RandomizedSearchCV iterations per candidate
+
+# Each candidate = model + imbalance strategy. Strategies are compared, not stacked.
+candidates:
+  - name: logistic_regression__class_weight
+    model: logistic_regression
+    imbalance: class_weight
+  - name: logistic_regression__smote
+    model: logistic_regression
+    imbalance: smote
+  - name: decision_tree__class_weight
+    model: decision_tree
+    imbalance: class_weight
+  - name: random_forest__class_weight
+    model: random_forest
+    imbalance: class_weight
+  - name: random_forest__smote
+    model: random_forest
+    imbalance: smote
+  - name: xgboost__scale_pos_weight
+    model: xgboost
+    imbalance: scale_pos_weight
+  - name: xgboost__smote
+    model: xgboost
+    imbalance: smote
+
+# Unsupervised anomaly-detection baseline (trained without labels).
+isolation_forest:
+  enabled: true
+  n_estimators: 200
+
+calibration:
+  enabled: true
+  methods: [sigmoid, isotonic] # the method with the lowest validation Brier score is kept (or none)
+
+threshold:
+  # Decision threshold is chosen on the VALIDATION split only.
+  objective: f1 # one of: f1, f2
+  min_precision: 0.0
+
+risk:
+  # Risk categories, relative to the decision threshold t:
+  #   p < uncertain_fraction * t          -> low      (legitimate)
+  #   uncertain_fraction * t <= p < t     -> medium   (uncertain, review)
+  #   p >= t                              -> high     (predicted fraud)
+  uncertain_fraction: 0.5
+
+explain:
+  background_size: 200
+  shap_sample_size: 2000
+
+mlflow:
+  enabled: true
+  tracking_uri: sqlite:///mlruns/mlflow.db
+  artifact_location: mlruns/artifacts
+  experiment_name: fraudguard-ai
+
+output:
+  models_dir: models
+  artifacts_dir: artifacts
+
+# Fast profile used by CI / demo training on synthetic data.
+profiles:
+  demo:
+    data_source: synthetic
+    tuning:
+      n_iter: 2
+    cv:
+      n_splits: 3
+    candidates_subset:
+      - logistic_regression__class_weight
+      - random_forest__class_weight
+      - xgboost__scale_pos_weight
+    isolation_forest:
+      enabled: true
+      n_estimators: 50
+    explain:
+      background_size: 50
+      shap_sample_size: 300
