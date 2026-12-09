@@ -46,6 +46,7 @@ import type { TimeRange } from '@/types/api'
 import { downloadBlob, filenameFromHeader } from '@/utils/download'
 import {
   fmtAmount,
+  fmtCompactAmount,
   fmtDateTime,
   fmtDuration,
   fmtElapsed,
@@ -122,7 +123,7 @@ export default function OverviewPage() {
                   icon={Activity}
                   label="Total Transactions"
                   value={fmtInt(k.total)}
-                  context={`Over ${k.time_span_hours.toFixed(1)} hours · volume ${fmtAmount(k.total_amount)}`}
+                  context={`Over ${k.time_span_hours.toFixed(1)} hours · volume ${fmtCompactAmount(k.total_amount)}`}
                   spark={data.sparklines.total}
                   color={SERIES.legit}
                 />
@@ -131,7 +132,7 @@ export default function OverviewPage() {
                   icon={ShieldAlert}
                   label="Fraudulent Transactions"
                   value={fmtInt(k.fraud)}
-                  context={`Labelled Class = 1 · ${fmtAmount(k.fraud_amount)} total`}
+                  context={`Labelled Class = 1 · ${fmtCompactAmount(k.fraud_amount)} total`}
                   spark={data.sparklines.fraud}
                   color={SERIES.fraud}
                 />

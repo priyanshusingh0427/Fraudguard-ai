@@ -17,7 +17,7 @@ import {
 } from 'recharts'
 
 import type { AmountBucket, BoxStats, HourlyPoint, ProbabilityBin, RiskBucket } from '@/types/api'
-import { fmtAmount, fmtCompact, fmtInt, fmtPct } from '@/utils/format'
+import { fmtAmount, fmtCompact, fmtInt, fmtPct, fmtShare } from '@/utils/format'
 import { RISK_META } from '@/utils/risk'
 
 import { SERIES, TooltipBox, useChartSettings } from './common'
@@ -375,7 +375,7 @@ export function RiskDistributionChart({ data, height = 200 }: { data: RiskBucket
                 {meta.label}
               </span>
               <span className="text-muted-foreground tabular">
-                {fmtInt(d.count)} · {fmtPct(share, 2)} · {fmtInt(d.actual_fraud)} actual fraud
+                {fmtInt(d.count)} · {fmtShare(share, 2)} · {fmtInt(d.actual_fraud)} actual fraud
               </span>
             </div>
             <div className="bg-elevated h-2 overflow-hidden rounded-full">

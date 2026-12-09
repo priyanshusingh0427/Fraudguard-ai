@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { fmtAmount, fmtDuration, fmtElapsed, fmtInt, fmtNum, fmtPct, fmtProb } from './format'
+import {
+  fmtAmount,
+  fmtCompactAmount,
+  fmtDuration,
+  fmtElapsed,
+  fmtInt,
+  fmtNum,
+  fmtPct,
+  fmtProb,
+  fmtShare,
+} from './format'
 
 describe('number formatters', () => {
   it('formats integers and amounts', () => {
@@ -14,6 +24,21 @@ describe('number formatters', () => {
     expect(fmtPct(0.5, 0)).toBe('50%')
     expect(fmtPct(Number.NaN)).toBe('—')
     expect(fmtNum(0.80581, 3)).toBe('0.806')
+  })
+
+  it('shortens large money totals but keeps small ones exact', () => {
+    expect(fmtCompactAmount(25_162_590.01)).toBe('25.16M')
+    expect(fmtCompactAmount(60_127.97)).toBe('60.13K')
+    expect(fmtCompactAmount(9_999.5)).toBe('9,999.50')
+    expect(fmtCompactAmount(null)).toBe('—')
+  })
+
+  it('never shows a non-zero share as 0.00% or a partial share as 100.00%', () => {
+    expect(fmtShare(5 / 284_807)).toBe('<0.01%')
+    expect(fmtShare(284_345 / 284_807)).toBe('99.84%')
+    expect(fmtShare(0.999_99)).toBe('>99.99%')
+    expect(fmtShare(0)).toBe('0.00%')
+    expect(fmtShare(1)).toBe('100.00%')
   })
 
   it('keeps tiny and near-certain probabilities readable', () => {
