@@ -111,7 +111,9 @@ export default function TransactionsPage() {
   const [prob, setProb] = useState<[number, number]>([0, 100])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(prefs.pageSize)
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'time', desc: true }])
+  const [sorting, setSorting] = useState<SortingState>(() => [
+    params.get('sort') === 'risk' ? { id: 'probability', desc: true } : { id: 'time', desc: true },
+  ])
   const [visibility, setVisibility] = useState<VisibilityState>({})
   const [exporting, setExporting] = useState(false)
   const selected = params.get('tx')

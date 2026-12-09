@@ -40,10 +40,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useActiveDataset, useDashboard, useGenerateReport, useHealth } from '@/hooks/useApi'
+import { useActiveDataset, useDashboard, useGenerateReport, useHealth, useTransactions } from '@/hooks/useApi'
 import { api, errorMessage } from '@/services/api'
-import type { TimeRange } from '@/types/api'
+import type { DatasetName, TimeRange, TransactionSummary } from '@/types/api'
 import { downloadBlob, filenameFromHeader } from '@/utils/download'
 import {
   fmtAmount,
@@ -301,80 +303,15 @@ export default function OverviewPage() {
           </div>
 
           <div className="mt-4 grid gap-4 xl:grid-cols-3">
-            <Card className="xl:col-span-2">
-              <CardHeader>
-                <div>
-                  <CardTitle>Recent transactions</CardTitle>
-                  <CardDescription>Latest records by elapsed time in the selected range</CardDescription>
-                </div>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/transactions">
-                    View all <ArrowRight />
-                  </Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="px-0 pb-2">
-                {isLoading || !data ? (
-                  <div className="space-y-2 px-5">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <Skeleton key={i} className="h-9" />
-                    ))}
-                  </div>
-                ) : data.recent_transactions.length === 0 ? (
-                  <EmptyState title="No transactions in this range" />
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="pl-5">Transaction</TableHead>
-                        <TableHead>Elapsed time</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead className="text-right">Fraud prob.</TableHead>
-                        <TableHead>Prediction</TableHead>
-                        <TableHead>Actual</TableHead>
-                        <TableHead className="pr-5 text-right">
-                          <span className="sr-only">Actions</span>
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.recent_transactions.map((t) => (
-                        <TableRow key={t.id}>
-                          <TableCell className="pl-5 font-mono text-xs">{t.id}</TableCell>
-                          <TableCell className="text-muted-foreground text-xs">
-                            {fmtElapsed(t.time)}
-                          </TableCell>
-                          <TableCell className="tabular text-right">{fmtAmount(t.amount)}</TableCell>
-                          <TableCell className="tabular text-right">
-                            {t.prediction ? fmtProb(t.prediction.fraud_probability) : '—'}
-                          </TableCell>
-                          <TableCell>
-                            {t.prediction ? (
-                              <PredictionBadge label={t.prediction.predicted_label} />
-                            ) : (
-                              <span className="text-subtle-foreground text-xs">No model</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <ActualClassBadge value={t.actual_class} />
-                          </TableCell>
-                          <TableCell className="pr-5 text-right">
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={`View ${t.id}`}
-                              onClick={() => setSelected(t.id)}
-                            >
-                              <Eye />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
+            <TransactionsCard
+              className="xl:col-span-2"
+              dataset={dataset}
+              timeRange={timeRange}
+              recent={data?.recent_transactions}
+              loading={isLoading || !data}
+              hasModel={!!model}
+              onSelect={setSelected}
+            />
 
             <div className="flex flex-col gap-4">
               <Card>
@@ -539,5 +476,136 @@ export default function OverviewPage() {
 
       <TransactionDrawer id={selected} onClose={() => setSelected(null)} />
     </>
+  )
+}
+
+function TxTable({ rows, onSelect }: { rows: TransactionSummary[]; onSelect: (id: string) => void }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="pl-5">Transaction</TableHead>
+          <TableHead>Elapsed time</TableHead>
+          <TableHead className="text-right">Amount</TableHead>
+          <TableHead className="text-right">Fraud prob.</TableHead>
+          <TableHead>Prediction</TableHead>
+          <TableHead>Actual</TableHead>
+          <TableHead className="pr-5 text-right">
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((t) => (
+          <TableRow key={t.id}>
+            <TableCell className="pl-5 font-mono text-xs">{t.id}</TableCell>
+            <TableCell className="text-muted-foreground text-xs">{fmtElapsed(t.time)}</TableCell>
+            <TableCell className="tabular text-right">{fmtAmount(t.amount)}</TableCell>
+            <TableCell className="tabular text-right">
+              {t.prediction ? fmtProb(t.prediction.fraud_probability) : '—'}
+            </TableCell>
+            <TableCell>
+              {t.prediction ? (
+                <PredictionBadge label={t.prediction.predicted_label} />
+              ) : (
+                <span className="text-subtle-foreground text-xs">No model</span>
+              )}
+            </TableCell>
+            <TableCell>
+              <ActualClassBadge value={t.actual_class} />
+            </TableCell>
+            <TableCell className="pr-5 text-right">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`View ${t.id}`}
+                onClick={() => onSelect(t.id)}
+              >
+                <Eye />
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
+/** Recent transactions, with a tab for the highest model risk scores in the same range. */
+function TransactionsCard({
+  className,
+  dataset,
+  timeRange,
+  recent,
+  loading,
+  hasModel,
+  onSelect,
+}: {
+  className?: string
+  dataset: DatasetName | undefined
+  timeRange: TimeRange
+  recent: TransactionSummary[] | undefined
+  loading: boolean
+  hasModel: boolean
+  onSelect: (id: string) => void
+}) {
+  const [view, setView] = useState<'recent' | 'risk'>('recent')
+  const showRisk = view === 'risk' && hasModel
+  const risky = useTransactions({
+    dataset: showRisk ? dataset : undefined,
+    time_range: timeRange,
+    sort_by: 'probability',
+    sort_dir: 'desc',
+    page: 1,
+    page_size: recent?.length || 8,
+  })
+  const rows = showRisk ? risky.data?.items : recent
+  const busy = showRisk ? risky.isLoading : loading
+
+  return (
+    <Card className={cn('min-w-0', className)}>
+      <CardHeader className="flex-wrap">
+        <div>
+          <CardTitle>{showRisk ? 'Highest-risk transactions' : 'Recent transactions'}</CardTitle>
+          <CardDescription>
+            {showRisk
+              ? 'Highest model fraud probability in the selected range'
+              : 'Latest records by elapsed time in the selected range'}
+          </CardDescription>
+        </div>
+        <div className="flex items-center gap-2">
+          {hasModel && (
+            <Tabs value={view} onValueChange={(v) => setView(v as 'recent' | 'risk')}>
+              <TabsList aria-label="Transactions to show">
+                <TabsTrigger value="recent">Recent</TabsTrigger>
+                <TabsTrigger value="risk">Highest risk</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={showRisk ? '/transactions?sort=risk' : '/transactions'}>
+              View all <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="px-0 pb-2">
+        {busy || !rows ? (
+          showRisk && risky.error ? (
+            <ErrorState error={risky.error} onRetry={() => risky.refetch()} className="py-6" />
+          ) : (
+            <div className="space-y-2 px-5">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-9" />
+              ))}
+            </div>
+          )
+        ) : rows.length === 0 ? (
+          <EmptyState title="No transactions in this range" />
+        ) : (
+          <TxTable rows={rows} onSelect={onSelect} />
+        )}
+      </CardContent>
+    </Card>
   )
 }
