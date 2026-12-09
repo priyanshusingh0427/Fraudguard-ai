@@ -6,8 +6,9 @@ import {
   Eye,
   Gauge,
   ScanSearch,
+  RefreshCw,
+  Server,
   ShieldAlert,
-  Wallet,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -65,7 +66,7 @@ export default function OverviewPage() {
   const { dataset } = useActiveDataset()
   const [timeRange, setTimeRange] = useState<TimeRange>('all')
   const [selected, setSelected] = useState<string | null>(null)
-  const { data, isLoading, error, refetch, isFetching } = useDashboard(dataset, timeRange)
+  const { data, isLoading, error, refetch, isFetching, dataUpdatedAt } = useDashboard(dataset, timeRange)
   const health = useHealth()
   const report = useGenerateReport()
 
@@ -103,6 +104,23 @@ export default function OverviewPage() {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => {
+                void refetch()
+                void health.refetch()
+              }}
+              disabled={!dataset || isFetching}
+              aria-label="Refresh dashboard"
+              title={
+                dataUpdatedAt
+                  ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}. Click to refresh.`
+                  : 'Refresh'
+              }
+            >
+              <RefreshCw className={cn(isFetching && 'animate-spin motion-reduce:animate-none')} />
+            </Button>
             <Button onClick={exportReport} disabled={report.isPending || !dataset}>
               <Download /> {report.isPending ? 'Exporting…' : 'Export report'}
             </Button>
@@ -443,7 +461,7 @@ export default function OverviewPage() {
                   <CardTitle>Backend health</CardTitle>
                   <CardDescription>Live status from /api/v1/health</CardDescription>
                 </div>
-                <Wallet className="text-muted-foreground size-4" />
+                <Server className="text-muted-foreground size-4" aria-hidden />
               </CardHeader>
               <CardContent>
                 {health.data ? (
