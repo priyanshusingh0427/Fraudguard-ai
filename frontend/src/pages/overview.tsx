@@ -24,6 +24,7 @@ import {
 } from '@/components/charts/dataset-charts'
 import { DatasetSelect } from '@/components/dashboard/dataset-select'
 import { KpiCard } from '@/components/dashboard/kpi-card'
+import { RiskCaptureSummary } from '@/components/dashboard/risk-capture'
 import { TransactionDrawer } from '@/components/dashboard/transaction-drawer'
 import {
   ActualClassBadge,
@@ -286,7 +287,10 @@ export default function OverviewPage() {
               {isLoading ? (
                 <ChartSkeleton height={200} />
               ) : data?.risk_distribution ? (
-                <RiskDistributionChart data={data.risk_distribution} />
+                <>
+                  <RiskDistributionChart data={data.risk_distribution} height={140} />
+                  <RiskCaptureSummary data={data.risk_distribution} />
+                </>
               ) : (
                 <EmptyState
                   title="No model loaded"
