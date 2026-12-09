@@ -10,6 +10,7 @@ import {
   LineChart,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,7 +18,7 @@ import {
 } from 'recharts'
 
 import type { AmountBucket, BoxStats, HourlyPoint, ProbabilityBin, RiskBucket } from '@/types/api'
-import { fmtAmount, fmtCompact, fmtInt, fmtPct, fmtShare } from '@/utils/format'
+import { fmtAmount, fmtCompact, fmtInt, fmtNum, fmtPct, fmtShare } from '@/utils/format'
 import { RISK_META } from '@/utils/risk'
 
 import { SERIES, TooltipBox, useChartSettings } from './common'
@@ -298,7 +299,20 @@ export function ProbabilityHistogram({
     legit_v: forLog(d.legitimate, log),
     fraud_v: forLog(d.fraud, log),
     above: threshold != null && d.bin_start >= threshold,
+    decision:
+      threshold == null
+        ? ''
+        : d.bin_start >= threshold
+          ? 'Flagged as fraud'
+          : d.bin_end <= threshold
+            ? 'Below threshold'
+            : 'Bin contains the threshold',
   }))
+  // The x-axis is categorical, so the marker sits on the bin that contains the threshold.
+  const thresholdBin =
+    threshold == null
+      ? undefined
+      : (rows.find((r) => threshold >= r.bin_start && threshold < r.bin_end) ?? rows.at(-1))
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -335,6 +349,14 @@ export function ProbabilityHistogram({
                       value: fmtInt(payload[0].payload.fraud as number),
                       color: SERIES.fraud,
                     },
+                    ...(threshold == null
+                      ? []
+                      : [
+                          {
+                            label: 'Model decision',
+                            value: payload[0].payload.decision as string,
+                          },
+                        ]),
                   ]}
                 />
               ) : null
@@ -354,6 +376,20 @@ export function ProbabilityHistogram({
             radius={[3, 3, 0, 0]}
             isAnimationActive={animate}
           />
+          {thresholdBin && (
+            <ReferenceLine
+              x={thresholdBin.label}
+              stroke="var(--foreground)"
+              strokeDasharray="4 3"
+              strokeOpacity={0.7}
+              label={{
+                value: `Threshold ${fmtNum(threshold, 3)}`,
+                position: 'insideTopLeft',
+                fill: 'var(--muted-foreground)',
+                fontSize: 11,
+              }}
+            />
+          )}
         </BarChart>
       </ResponsiveContainer>
     </div>
