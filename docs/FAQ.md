@@ -130,7 +130,7 @@ See the [Development Roadmap](../DEVELOPMENT_ROADMAP.md).
 - [API Documentation](API.md)
 - [Configuration](CONFIGURATION.md)
 - [Deployment Guide](DEPLOYMENT.md)
-- [Project Status](../PROJECT_STATUS.md)
+- [Project Status](../Project_Status.md)
 - [Changelog](../CHANGELOG.md)
 
 ---

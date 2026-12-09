@@ -245,7 +245,7 @@ docs/        architecture, API, configuration, deployment, interview prep
 | [Interview preparation](docs/INTERVIEW_PREP.md) | Technical project preparation |
 | [EDA notebook](notebooks/exploratory_analysis.ipynb) | Exploratory data analysis |
 | [Development roadmap](DEVELOPMENT_ROADMAP.md) | Future development plans |
-| [Project status](PROJECT_STATUS.md) | Current development status |
+| [Project status](Project_Status.md) | Current development status |
 | [Changelog](CHANGELOG.md) | Project changes |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 

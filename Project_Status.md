@@ -1,9 +1,9 @@
 # Project status
 
-_Last updated: 8 December 2026_
+_Last updated: 9 December 2026_
 
 **Overall:** version 1.0.0 is feature-complete and runs locally and in Docker. The 14-day improvement roadmap is in
-progress: **Day 1 of 14 done**, Day 2 (dashboard UI and visual improvements) is next. Public deployment and
+progress: **Day 2 of 14 done**, Day 3 (mobile responsiveness and accessibility) is next. Public deployment and
 screenshots are still open.
 
 ## Phases
@@ -25,7 +25,53 @@ screenshots are still open.
 
 The plan and targets are in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#14-day-plan).
 
-**Current day:** Day 1 complete · **Next milestone:** Day 2, dashboard UI and visual improvements
+**Current day:** Day 2 complete · **Next milestone:** Day 3, mobile responsiveness and accessibility
+
+### Day 2 · 9 December 2026 · Dashboard UI and visual improvements
+
+Work done in a cloud session on top of `origin/main` at `1b7d253`. GitHub is not connected to that session, so the
+commits were handed over as a Git bundle and pushed from the owner's machine. Hashes below are from the bundle; they
+change if the commit author is rewritten before pushing (see `git log` on GitHub for the final ones).
+
+| Commit | Message |
+|--------|---------|
+| `961079c` | fix(config): parse comma-separated CORS_ORIGINS from .env files |
+| `961cfee` | feat(ui): compact KPI money totals and readable small risk-band shares |
+| `dc78c81` | feat(dashboard): show where labelled fraud lands across risk bands |
+| `75ae17b` | feat(charts): mark the decision threshold on the risk score histogram |
+| `6a4cfee` | feat(dashboard): add a highest-risk view to the overview transactions table |
+| `1ad75ae` | feat(dashboard): add a refresh control with last-updated time |
+| _this commit_ | docs(roadmap): log Day 2 and fix status file links |
+
+Completed:
+
+- **Bug fix:** following the README quick start (`cp .env.example .env`) crashed the API on startup, because
+  pydantic-settings tried to JSON-decode `CORS_ORIGINS`. Comma-separated and JSON lists both work now (4 new tests)
+- KPI cards show compact money totals (25.16M instead of 25,162,590.01)
+- Risk categories card: bands with a few rows show `<0.01%` instead of `0.00%`, plus a new panel showing where the
+  492 labelled frauds land (452 high risk, 1 uncertain, 39 low risk; 98.9% of high-risk alerts are fraud). It says
+  plainly that every row is scored, including training data, so these are optimistic, and points to the held-out
+  results
+- Risk score histogram now draws the decision threshold (0.591). The `threshold` prop was passed but never rendered
+- Overview transactions card: Recent / Highest risk tabs; "View all" opens the explorer sorted by probability
+  (`/transactions?sort=risk`)
+- Fixed horizontal page overflow on phones (390 px) caused by the overview transactions table
+- Refresh button with last-updated time in the overview header; server icon on the backend health card
+- Links to the renamed `Project_Status.md` fixed in the roadmap, README and FAQ
+
+Tests run on Linux, Python 3.13.18, Node 22.23.5, with the real dataset and the committed model:
+
+| Check | Result |
+|-------|--------|
+| `ruff check` / `ruff format --check` | clean |
+| `pytest ml/tests backend/tests` | 49 passed (45 + 4 new settings tests) |
+| `npm run lint` | 0 errors, 1 known warning (TanStack Table) |
+| `npm run typecheck` / `format:check` / `build` | clean |
+| `npm test` (Vitest) | 21 passed (17 + 4 new) |
+| `npm run test:e2e` (Playwright, real API + preview build) | 4 passed |
+| Manual check | Overview screenshotted at 1440 px and 390 px, no console errors, no horizontal overflow |
+
+Push status: committed; waiting for the owner to push the bundle to `origin/main`.
 
 ### Day 1 · 8 December 2026 · README, documentation and project configuration
 

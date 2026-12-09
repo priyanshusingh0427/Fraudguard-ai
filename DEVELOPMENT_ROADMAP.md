@@ -18,13 +18,13 @@ real history never get mixed up. Git history only contains real commit dates. No
 After v1.0.0, work continues as a 14-day roadmap, one development day per session. Commit counts are flexible
 targets: no change is made just to reach a number. A day is marked done only when its work is tested, committed and
 pushed. Completion dates are the real dates the work happened. Commit hashes for each day are listed in
-[PROJECT_STATUS.md](PROJECT_STATUS.md#development-log).
+[Project_Status.md](Project_Status.md#development-log).
 
 | Day | Target commits | Focus | Completed | Status |
 |-----|---------------:|-------|-----------|--------|
 | 1 | 3 | README, documentation and project configuration | 8 Dec 2026 | ✅ Done |
-| 2 | 5 | Dashboard UI and visual improvements | | ⏳ Next |
-| 3 | 3 | Mobile responsiveness and accessibility | | ○ Planned |
+| 2 | 5 | Dashboard UI and visual improvements | 9 Dec 2026 | ✅ Done (6 commits) |
+| 3 | 3 | Mobile responsiveness and accessibility | | ⏳ Next |
 | 4 | 5 | Transaction search, filtering and sorting | | ○ Planned |
 | 5 | 5 | ML model evaluation and optimization | | ○ Planned |
 | 6 | 3 | Error handling and input validation | | ○ Planned |
