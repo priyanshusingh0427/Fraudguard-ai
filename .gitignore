@@ -55,3 +55,8 @@ Thumbs.db
 # --- Playwright ---
 frontend/test-results/
 frontend/playwright-report/
+
+.venv/
+.env
+__pycache__/
+node_modules/
