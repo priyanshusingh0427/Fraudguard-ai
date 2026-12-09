@@ -11,34 +11,44 @@
 
 </div>
 
-> **Educational prototype.** FraudGuard AI is a portfolio project for learning fraud classification. It is not
-> suitable for autonomous financial decisions, and it never asks for card numbers, CVVs or personal data.
+> **Educational prototype.** FraudGuard AI is a portfolio project for learning fraud classification. It is not suitable for autonomous financial decisions, and it never asks for card numbers, CVVs or personal data.
 
 **Live demo:** not deployed yet · **Screenshots:** coming with the deployment (see the [roadmap](DEVELOPMENT_ROADMAP.md#14-day-plan))
 
-**Contents:** [What it does](#what-it-does) · [Results](#results-real-data-test-split) · [Architecture](#architecture) ·
-[Quick start](#quick-start) · [Configuration](#configuration) · [Pages](#pages) · [Tests](#tests) ·
-[Documentation](#documentation) · [Responsible use](#data-and-responsible-use)
+**Contents:** [Project highlights](#project-highlights) · [What it does](#what-it-does) · [Results](#results-real-data-test-split) · [Architecture](#architecture) · [Quick start](#quick-start) · [Configuration](#configuration) · [Pages](#pages) · [Tests](#tests) · [Documentation](#documentation) · [Responsible use](#data-and-responsible-use)
 
 ---
 
+## Project highlights
+
+| Metric | Achievement |
+|---|---|
+| Source dataset | 284,807 transactions |
+| Model candidates | 8 (including anomaly-detection baseline) |
+| Test ROC-AUC | 96.3% |
+| Test fraud detection precision | 97.2% |
+| Test fraud detection recall | 73.7% |
+| Automated tests documented | 66 (45 Python, 17 frontend, 4 end-to-end) |
+| Explainable AI | SHAP-powered explanations |
+| Architecture | End-to-end full-stack ML system |
+
+FraudGuard AI demonstrates the complete machine learning lifecycle, from data preprocessing and model selection to explainable predictions, API integration and interactive analytics.
+
 ## What it does
 
-- Trains and compares **seven imbalance-aware models** plus an anomaly-detection baseline on the public
-  [ULB credit card fraud dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) (284,807 transactions, 492 frauds).
-- Picks the best model on **validation** data, calibrates its probabilities, tunes the decision threshold, and
-  evaluates **once** on an untouched test split.
+- Trains and compares **seven imbalance-aware models** plus an anomaly-detection baseline on the public [ULB credit card fraud dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) (284,807 transactions, 492 frauds).
+- Picks the best model on **validation** data, calibrates its probabilities, tunes the decision threshold, and evaluates **once** on an untouched test split.
 - Serves predictions, batch CSV scoring and **SHAP explanations** through a FastAPI service.
-- Shows everything in a React dashboard: overview KPIs, fraud detection, transaction explorer, risk analytics,
-  model performance, explainable AI, PDF/CSV reports and settings.
+- Shows everything in a React dashboard: overview KPIs, fraud detection, transaction explorer, risk analytics, model performance, explainable AI, PDF/CSV reports and settings.
 - Runs without the dataset in a clearly labelled **synthetic demo mode**.
 
 ## Results (real data, test split)
 
 Version `xgboost-scale-pos-weight-20261208-072548`, test split of 56,746 transactions with 95 frauds.
-These numbers come from `artifacts/metrics.json`; nothing here is typed in by hand.
 
-**Deployed model:** XGBoost with `scale_pos_weight`, isotonic calibration, threshold 0.591 (max-F1 on validation).
+These numbers come from `artifacts/metrics.json`.
+
+**Selected model:** XGBoost with `scale_pos_weight`, isotonic calibration, threshold 0.591 (max-F1 on validation).
 
 | Avg. precision (PR-AUC) | ROC-AUC | Precision | Recall | F1 | Confusion matrix |
 |---|---|---|---|---|---|
@@ -57,13 +67,12 @@ All candidates (uncalibrated, each at its own validation-optimised threshold):
 | XGBoost · SMOTE | 0.876 | 0.829 | 0.964 | 0.973 | 0.747 | 0.845 |
 | Isolation Forest (unsupervised baseline) | 0.220 | 0.124 | 0.938 | 0.242 | 0.253 | 0.247 |
 
-How to read this honestly:
+How to interpret these results:
 
 - Accuracy (99.95%) is not a useful number here; predicting "legitimate" for everything would score 99.83%.
 - XGBoost + SMOTE scored slightly higher on **test**, but the model was chosen on **validation** as it should be.
-  With only 95 test frauds, one fraud is about 1.1 points of recall, so these gaps are within noise.
-- The data covers two days in 2013 with anonymised PCA features and a random split, so real-world performance on
-  newer data would likely be lower.
+- With only 95 test frauds, one fraud is about 1.1 percentage points of recall, so small performance differences should be interpreted cautiously.
+- The data covers two days in 2013 with anonymised PCA features and a random split, so real-world performance on newer data would likely be lower.
 
 ## Architecture
 
@@ -115,12 +124,12 @@ pip install -r requirements-ml.txt -r requirements-dev.txt
 cp .env.example .env
 
 # The committed real-data model works out of the box. To retrain:
-#   python -m ml.train                 # needs data/raw/creditcard.csv (see data/README.md)
-#   python -m ml.train --profile demo  # synthetic demo model, no dataset needed
+# python -m ml.train
+# python -m ml.train --profile demo
 
-cd backend && uvicorn app.main:app --reload       # API on http://localhost:8000/docs
-# second terminal:
-cd frontend && npm ci && npm run dev              # UI on http://localhost:5173
+cd backend && uvicorn app.main:app --reload
+# Second terminal, from repository root:
+cd frontend && npm ci && npm run dev
 ```
 
 **Windows (PowerShell)**
@@ -132,19 +141,30 @@ py -3.13 -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements-ml.txt -r requirements-dev.txt
 Copy-Item .env.example .env
 cd backend; uvicorn app.main:app --reload
-# second terminal:
+# Second terminal, from repository root:
 cd frontend; npm ci; npm run dev
 ```
 
-**Docker:** `docker compose up --build`, then open <http://localhost:8080>.
+### Local access
 
-Without `data/raw/creditcard.csv` the app still runs, with the real model's stored evaluation and the synthetic
-dataset for browsing (labelled as synthetic everywhere).
+| Service | URL |
+|---|---|
+| Frontend dashboard | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| Interactive API documentation | http://localhost:8000/docs |
+| Docker application | http://localhost:8080 |
+
+**Docker:**
+
+```bash
+docker compose up --build
+```
+
+Without `data/raw/creditcard.csv` the app still runs, with the real model's stored evaluation and the synthetic dataset for browsing (labelled as synthetic everywhere).
 
 ## Configuration
 
 Everything is set through environment variables; the defaults in `.env.example` work for local development.
-The ones you are most likely to change:
 
 | Variable | Default | Use it to |
 |---|---|---|
@@ -171,17 +191,39 @@ Full list, defaults and precedence: [docs/CONFIGURATION.md](docs/CONFIGURATION.m
 
 ## Tests
 
+The project documents 66 automated tests across machine learning, backend, frontend and end-to-end testing.
+
+| Test category | Documented tests |
+|---|---|
+| Machine learning | 24 |
+| Backend API | 21 |
+| Frontend unit/component | 17 |
+| Playwright end-to-end | 4 |
+| **Total** | **66** |
+
+Run the following commands from the repository root:
+
 ```bash
-pytest ml/tests backend/tests -q                 # 45 tests (24 ML + 21 API)
-cd frontend && npm test                          # 17 unit/component tests
-cd frontend && npm run build && npm run test:e2e # 4 Playwright smoke tests (API must be running)
+pytest ml/tests backend/tests -q
+```
+
+Frontend unit tests:
+
+```bash
+cd frontend && npm test
+```
+
+End-to-end tests (API must be running):
+
+```bash
+cd frontend && npm run build && npm run test:e2e
 ```
 
 CI (`.github/workflows/ci.yml`) runs linting, type checks, unit tests, a demo training run and Docker builds.
 
 ## Project layout
 
-```
+```text
 ml/          training pipeline, evaluation, SHAP, registry, drift + tests
 backend/     FastAPI app, database models, Alembic migrations + tests
 frontend/    React app, unit tests (Vitest) and e2e tests (Playwright)
@@ -194,16 +236,39 @@ docs/        architecture, API, configuration, deployment, interview prep
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Configuration](docs/CONFIGURATION.md) · [Deployment (Render + Vercel)](docs/DEPLOYMENT.md)
-- [Interview preparation](docs/INTERVIEW_PREP.md) · [EDA notebook](notebooks/exploratory_analysis.ipynb)
-- [Development roadmap](DEVELOPMENT_ROADMAP.md) · [Project status](PROJECT_STATUS.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+| Document | Description |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System design and architecture |
+| [API reference](docs/API.md) | Backend API documentation |
+| [Configuration](docs/CONFIGURATION.md) | Environment variables and settings |
+| [Deployment](docs/DEPLOYMENT.md) | Render and Vercel deployment |
+| [Interview preparation](docs/INTERVIEW_PREP.md) | Technical project preparation |
+| [EDA notebook](notebooks/exploratory_analysis.ipynb) | Exploratory data analysis |
+| [Development roadmap](DEVELOPMENT_ROADMAP.md) | Future development plans |
+| [Project status](PROJECT_STATUS.md) | Current development status |
+| [Changelog](CHANGELOG.md) | Project changes |
+| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 
 ## Data and responsible use
 
-- The dataset is **not** in this repository. Download it from Kaggle (see [data/README.md](data/README.md)) and
-  respect its licence.
-- V1–V28 are anonymised PCA components. Explanations say which components drove a score; they cannot say why in
-  real-world terms, and the app does not pretend otherwise.
+- The dataset is **not** in this repository. Download it from Kaggle (see [data/README.md](data/README.md)) and respect its licence.
+- V1–V28 are anonymised PCA components. Explanations say which components drove a score; they cannot say why in real-world terms, and the app does not pretend otherwise.
 - There is no authentication; the app is a single-user demo and must not be exposed with real customer data.
+- Model predictions should be interpreted as experimental risk estimates, not definitive evidence of fraud.
+
+---
+
+<div align="center">
+
+**FraudGuard AI**
+
+Machine Learning · Explainable AI · Full-Stack Engineering
+
+Built for learning, experimentation and responsible AI development.
+
+⭐ Star this repository if you find the project useful.
+
+</div>
+
 
 
